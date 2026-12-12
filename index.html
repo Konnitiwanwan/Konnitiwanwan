@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伴奏アプリ – Banso</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🎹 伴奏アプリ</h1>
+  <p class="sub">コード進行を入力するだけで、ピアノ・ベース・ドラムが伴奏します</p>
+</header>
+
+<main>
+  <section class="card">
+    <label for="progression">コード進行 <span class="hint">（小節は <code>|</code> で区切り、1小節に複数コードはスペース区切り）</span></label>
+    <textarea id="progression" rows="4" spellcheck="false">C | G/B | Am | Em/G | F | C/E | Dm7 G7 | C</textarea>
+    <div class="row">
+      <label>プリセット
+        <select id="preset"></select>
+      </label>
+      <button id="saveBtn" class="ghost">💾 保存</button>
+      <select id="saved"><option value="">保存した曲…</option></select>
+      <button id="deleteBtn" class="ghost">🗑</button>
+    </div>
+  </section>
+
+  <section class="card controls">
+    <label>スタイル
+      <select id="style"></select>
+    </label>
+    <label>拍子
+      <select id="meter">
+        <option value="4">4/4</option>
+        <option value="3">3/4</option>
+      </select>
+    </label>
+    <label><span>テンポ <output id="bpmOut">100</output> BPM</span>
+      <input type="range" id="bpm" min="40" max="220" value="100">
+    </label>
+    <label><span>移調 <output id="transOut">0</output></span>
+      <input type="range" id="transpose" min="-6" max="6" value="0">
+    </label>
+    <div class="toggles">
+      <label><input type="checkbox" id="usePiano" checked> ピアノ</label>
+      <label><input type="checkbox" id="useBass" checked> ベース</label>
+      <label><input type="checkbox" id="useDrums" checked> ドラム</label>
+      <label><input type="checkbox" id="useClick"> メトロノーム</label>
+      <label><input type="checkbox" id="countIn" checked> カウントイン</label>
+      <label><input type="checkbox" id="loop" checked> ループ</label>
+    </div>
+    <label><span>ループごとにテンポ +<output id="accelOut">0</output></span>
+      <input type="range" id="accel" min="0" max="10" value="0">
+    </label>
+    <label>音量
+      <input type="range" id="volume" min="0" max="100" value="80">
+    </label>
+  </section>
+
+  <section class="transport">
+    <button id="playBtn" class="primary">▶ 再生</button>
+    <button id="stopBtn">■ 停止</button>
+    <div id="status"></div>
+  </section>
+
+  <section id="sheet" class="sheet"></section>
+  <p id="error" class="error"></p>
+</main>
+
+<footer>
+  使えるコード例: C, Cm, C7, CM7 / Cmaj7, Cm7, Cdim, Cdim7, Caug, Csus4, Csus2, C6, Cm6, C9, Cadd9, Cm7b5 (Cø), オンコード C/E, 休符 N.C.
+  <br>キーボード: <kbd>Space</kbd> 再生/停止
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
