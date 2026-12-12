@@ -3,76 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>伴奏アプリ – Banso</title>
+<title>勉強伴走アプリ</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>🎹 伴奏アプリ</h1>
-  <p class="sub">コード進行を入力するだけで、ピアノ・ベース・ドラムが伴奏します</p>
+<header class="top">
+  <h1>📚 勉強伴走アプリ</h1>
+  <nav class="tabs" role="tablist">
+    <button data-tab="home" class="on">ホーム</button>
+    <button data-tab="log">記録</button>
+    <button data-tab="chart">グラフ</button>
+    <button data-tab="goal">目標・タスク</button>
+  </nav>
 </header>
 
 <main>
-  <section class="card">
-    <label for="progression">コード進行 <span class="hint">（小節は <code>|</code> で区切り、1小節に複数コードはスペース区切り）</span></label>
-    <textarea id="progression" rows="4" spellcheck="false">C | G/B | Am | Em/G | F | C/E | Dm7 G7 | C</textarea>
-    <div class="row">
-      <label>プリセット
-        <select id="preset"></select>
-      </label>
-      <button id="saveBtn" class="ghost">💾 保存</button>
-      <select id="saved"><option value="">保存した曲…</option></select>
-      <button id="deleteBtn" class="ghost">🗑</button>
+  <!-- ホーム -->
+  <section id="tab-home" class="tab on">
+    <div class="tiles">
+      <div class="tile">
+        <div class="tile-label">今日の勉強時間</div>
+        <div class="tile-value" id="todayTotal">0分</div>
+        <div class="progress"><div id="todayBar"></div></div>
+        <div class="tile-sub" id="todayGoal"></div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">連続記録</div>
+        <div class="tile-value" id="streak">0日</div>
+        <div class="tile-sub" id="streakSub"></div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">今週の合計（月〜日）</div>
+        <div class="tile-value" id="weekTotal">0分</div>
+        <div class="tile-sub" id="weekSub"></div>
+      </div>
+      <div class="tile" id="examTile">
+        <div class="tile-label" id="examName">次の目標日</div>
+        <div class="tile-value" id="examDays">—</div>
+        <div class="tile-sub" id="examDate">目標・タスクタブで登録</div>
+      </div>
+    </div>
+
+    <div class="card timer-card">
+      <h2>⏱ ストップウォッチで記録</h2>
+      <div class="timer-row">
+        <select id="timerSubject" aria-label="科目"></select>
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <button id="timerStart" class="primary">スタート</button>
+        <button id="timerStop" class="primary" hidden>終了して記録</button>
+        <button id="timerCancel" class="ghost" hidden>破棄</button>
+      </div>
+      <p class="hint">ページを閉じても計測は続きます。</p>
+    </div>
+
+    <div class="card">
+      <h2>✅ 今日のタスク</h2>
+      <ul id="homeTasks" class="tasks"></ul>
+      <form id="homeTaskForm" class="inline-form">
+        <input id="homeTaskText" placeholder="今日やることを追加（例: 英単語 50個）" required>
+        <button>追加</button>
+      </form>
     </div>
   </section>
 
-  <section class="card controls">
-    <label>スタイル
-      <select id="style"></select>
-    </label>
-    <label>拍子
-      <select id="meter">
-        <option value="4">4/4</option>
-        <option value="3">3/4</option>
-      </select>
-    </label>
-    <label><span>テンポ <output id="bpmOut">100</output> BPM</span>
-      <input type="range" id="bpm" min="40" max="220" value="100">
-    </label>
-    <label><span>移調 <output id="transOut">0</output></span>
-      <input type="range" id="transpose" min="-6" max="6" value="0">
-    </label>
-    <div class="toggles">
-      <label><input type="checkbox" id="usePiano" checked> ピアノ</label>
-      <label><input type="checkbox" id="useBass" checked> ベース</label>
-      <label><input type="checkbox" id="useDrums" checked> ドラム</label>
-      <label><input type="checkbox" id="useClick"> メトロノーム</label>
-      <label><input type="checkbox" id="countIn" checked> カウントイン</label>
-      <label><input type="checkbox" id="loop" checked> ループ</label>
+  <!-- 記録 -->
+  <section id="tab-log" class="tab">
+    <div class="card">
+      <h2>✍️ 手入力で記録</h2>
+      <form id="logForm" class="grid-form">
+        <label>科目<select id="logSubject"></select></label>
+        <label>日付<input type="date" id="logDate" required></label>
+        <label>時間（分）<input type="number" id="logMinutes" min="1" max="1440" value="30" required></label>
+        <label class="wide">メモ<input id="logMemo" placeholder="例: 数学 問題集 p.30-42"></label>
+        <button class="primary">記録する</button>
+      </form>
     </div>
-    <label><span>ループごとにテンポ +<output id="accelOut">0</output></span>
-      <input type="range" id="accel" min="0" max="10" value="0">
-    </label>
-    <label>音量
-      <input type="range" id="volume" min="0" max="100" value="80">
-    </label>
+    <div class="card">
+      <h2>📒 記録一覧</h2>
+      <ul id="logList" class="loglist"></ul>
+      <button id="moreLogs" class="ghost" hidden>もっと見る</button>
+    </div>
+    <div class="card">
+      <h2>🏷 科目</h2>
+      <ul id="subjectList" class="subjects"></ul>
+      <form id="subjectForm" class="inline-form">
+        <input id="subjectName" placeholder="科目を追加（例: 物理）" required maxlength="20">
+        <button>追加</button>
+      </form>
+      <p class="hint">色は最大8科目まで固有の色が割り当てられます。9科目目以降はグレー（その他）になります。</p>
+    </div>
   </section>
 
-  <section class="transport">
-    <button id="playBtn" class="primary">▶ 再生</button>
-    <button id="stopBtn">■ 停止</button>
-    <div id="status"></div>
+  <!-- グラフ -->
+  <section id="tab-chart" class="tab">
+    <div class="card viz-root">
+      <div class="chart-head">
+        <h2>日別の勉強時間</h2>
+        <div class="seg" role="group" aria-label="期間">
+          <button data-range="7" class="on">7日</button>
+          <button data-range="14">14日</button>
+          <button data-range="30">30日</button>
+        </div>
+        <button id="tableToggle" class="ghost">表で見る</button>
+      </div>
+      <div id="legend" class="legend"></div>
+      <div class="chart-wrap"><svg id="dailyChart" role="img" aria-label="日別の勉強時間の積み上げ棒グラフ"></svg><div id="tooltip" class="tooltip" hidden></div></div>
+      <div id="dailyTable" class="table-wrap" hidden></div>
+    </div>
+    <div class="card viz-root">
+      <h2>科目別の合計 <span class="hint" id="subjRangeLabel"></span></h2>
+      <div id="subjectBars"></div>
+    </div>
   </section>
 
-  <section id="sheet" class="sheet"></section>
-  <p id="error" class="error"></p>
+  <!-- 目標・タスク -->
+  <section id="tab-goal" class="tab">
+    <div class="card">
+      <h2>🎯 1日の目標時間</h2>
+      <form id="goalForm" class="inline-form">
+        <input type="number" id="goalHours" min="0" max="24" step="0.5"> <span>時間</span>
+        <button>保存</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>📅 試験・目標日</h2>
+      <ul id="examList" class="loglist"></ul>
+      <form id="examForm" class="grid-form">
+        <label class="wide">名前<input id="examNameIn" placeholder="例: 期末テスト / 英検2級" required></label>
+        <label>日付<input type="date" id="examDateIn" required></label>
+        <button>追加</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>📝 タスク</h2>
+      <div class="seg" role="group" aria-label="表示">
+        <button data-tfilter="open" class="on">未完了</button>
+        <button data-tfilter="done">完了済み</button>
+        <button data-tfilter="all">すべて</button>
+      </div>
+      <ul id="taskList" class="tasks"></ul>
+      <form id="taskForm" class="grid-form">
+        <label class="wide">内容<input id="taskText" placeholder="例: 世界史 第3章まとめ" required></label>
+        <label>期限<input type="date" id="taskDate"></label>
+        <button>追加</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>💾 データ</h2>
+      <p class="hint">データはこのブラウザ内に保存されます。機種変更や別のブラウザへ移すときはバックアップを使ってください。</p>
+      <div class="inline-form">
+        <button id="exportBtn">バックアップを保存</button>
+        <label class="file-btn">バックアップから復元<input type="file" id="importFile" accept="application/json" hidden></label>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  使えるコード例: C, Cm, C7, CM7 / Cmaj7, Cm7, Cdim, Cdim7, Caug, Csus4, Csus2, C6, Cm6, C9, Cadd9, Cm7b5 (Cø), オンコード C/E, 休符 N.C.
-  <br>キーボード: <kbd>Space</kbd> 再生/停止
-</footer>
-
+<div id="toast" class="toast" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>
